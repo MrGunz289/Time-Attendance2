@@ -565,7 +565,7 @@
   // ══════════════════════════════════════════
   //  GAS ENDPOINT (แก้ไข URL หลังจาก Deploy แล้ว)
   // ══════════════════════════════════════════
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbz3oKeNguRu2QAb8-daUX4FjwUNzS8z-VKlF7CO0kwUynyjEAzN26CUzpX1Y7PmoixX/exec';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbz8in-NxYbE7xCqhnxEH8cZCTq_ExYTdrV9dxDfP3DU84WUYd8HaO_b8Y9uhNkggEdJ/exec';
 
   // ══════════════════════════════════════════
   //  GPS
@@ -683,24 +683,19 @@
     setButtons(true);
 
     try {
-      const resp = await fetch(url, {
+      await fetch(url, {
         method:  'POST',
+        mode:    'no-cors',
         headers: { 'Content-Type': 'text/plain' },
         body:    JSON.stringify(payload),
       });
-      const data = await resp.json();
       hideLoading();
       setButtons(false);
-
-      if (data.success) {
-        showToast(`✅ ${typeLabels[actionType]}สำเร็จ — ${fname} ${lname}`, 'ok', 5000);
-      } else {
-        showToast(`❌ เกิดข้อผิดพลาด: ${data.message || 'ไม่ทราบสาเหตุ'}`, 'error', 5000);
-      }
+      showToast(`✅ ${typeLabels[actionType]}สำเร็จ — ${fname} ${lname}`, 'ok', 5000);
     } catch (err) {
       hideLoading();
       setButtons(false);
-      showToast('❌ ไม่สามารถเชื่อมต่อได้ — ตรวจสอบ URL และอินเทอร์เน็ต', 'error', 6000);
+      showToast('❌ ไม่สามารถเชื่อมต่อได้ — ตรวจสอบอินเทอร์เน็ต', 'error', 6000);
       console.error(err);
     }
   }
