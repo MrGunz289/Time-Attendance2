@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบบันทึกเวลาทำงาน — สำนักงานสภาเกษตรกรแห่งชาติ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:       #2d7a3e;
+      --green-lt:    #3a9e52;
+      --green-pale:  #e8f5eb;
+      --green-dark:  #1e5629;
+      --red:         #c0392b;
+      --red-lt:      #e53935;
+      --red-pale:    #ffebee;
+      --orange:      #e65100;
+      --orange-lt:   #ef6c00;
+      --orange-pale: #fff3e0;
+      --amber:       #b8900a;
+      --amber-pale:  #fdf6e3;
+      --blue:        #1565c0;
+      --bg:          #f2f7f3;
+      --card:        #ffffff;
+      --border:      #c8dfc9;
+      --text-1:      #1a2e1f;
+      --text-2:      #5a7860;
+      --text-3:      #9ab09c;
+      --shadow:      0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      min-height: 100vh;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(45,122,62,0.09) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(184,144,10,0.07) 0%, transparent 45%);
+      color: var(--text-1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: fadeIn 0.45s ease;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+    .logo-img {
+      width: 80px; height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 12px rgba(45,122,62,0.22));
+      animation: logoFloat 3.5s ease-in-out infinite;
+    }
+    .org-name {
+      font-size: 0.72em; font-weight: 700;
+      color: var(--amber); letter-spacing: 0.05em;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 1.35em; font-weight: 800;
+      color: var(--green); line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .subtitle { font-size: 0.78em; color: var(--text-2); }
+
+    /* ── DateTime Bar ── */
+    .datetime-bar {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .dt-date { font-size: 0.88em; font-weight: 700; color: var(--text-2); }
+    .dt-time { font-size: 1.5em; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
+    .dt-day  { font-size: 0.78em; color: var(--text-3); margin-top: 1px; }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-label {
+      font-size: 0.7em; font-weight: 700;
+      color: var(--text-3); text-transform: uppercase;
+      letter-spacing: 0.07em; margin-bottom: 8px;
+    }
+
+    /* ── Form Fields ── */
+    .field-group { display: flex; flex-direction: column; gap: 10px; }
+    .field-row { display: flex; gap: 10px; }
+    .field-row .field { flex: 1; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 0.8em; font-weight: 700;
+      color: var(--text-2);
+    }
+    .field label span { color: var(--red); margin-left: 2px; }
+
+    .field select,
+    .field input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.95em;
+      color: var(--text-1);
+      background: var(--bg);
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .field select:focus,
+    .field input[type="text"]:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(45,122,62,0.12);
+      background: #fff;
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235a7860' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    /* ── GPS Status ── */
+    .gps-card {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .gps-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+      background: var(--green-pale);
+    }
+    .gps-info { flex: 1; min-width: 0; }
+    .gps-status-label {
+      font-size: 0.72em; font-weight: 700;
+      color: var(--text-3); text-transform: uppercase;
+      letter-spacing: 0.06em; margin-bottom: 2px;
+    }
+    .gps-coords {
+      font-size: 0.82em; font-weight: 700; color: var(--text-1);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .gps-coords.waiting { color: var(--text-3); font-style: italic; font-weight: 400; }
+    .gps-coords.error   { color: var(--red); }
+    .gps-coords.ok      { color: var(--green); }
+    .gps-accuracy { font-size: 0.72em; color: var(--text-3); margin-top: 1px; }
+
+    .gps-refresh-btn {
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 6px 10px;
+      cursor: pointer; font-size: 0.78em; font-weight: 700;
+      color: var(--text-2); transition: all 0.2s;
+      font-family: 'Sarabun', sans-serif;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .gps-refresh-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-pale); }
+    .gps-refresh-btn.spinning span { display: inline-block; animation: spin 1s linear infinite; }
+
+    /* ── Action Buttons ── */
+    .actions-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .actions-grid.leave-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .action-btn {
+      padding: 16px 12px;
+      border: none; border-radius: 16px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 1.05em; font-weight: 800;
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 5px;
+      transition: all 0.22s;
+      position: relative; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn:disabled {
+      opacity: 0.5; cursor: not-allowed;
+      transform: none !important;
+    }
+    .action-btn .btn-icon { font-size: 26px; line-height: 1; }
+    .action-btn .btn-label { font-size: 0.9em; line-height: 1.2; }
+    .action-btn .btn-sub   { font-size: 0.68em; font-weight: 500; opacity: 0.8; }
+
+    .btn-checkin {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-lt) 100%);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(45,122,62,0.4);
+    }
+    .btn-checkin:hover:not(:disabled) {
+      box-shadow: 0 8px 28px rgba(45,122,62,0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-lt) 100%);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(192,57,43,0.38);
+    }
+    .btn-checkout:hover:not(:disabled) {
+      box-shadow: 0 8px 28px rgba(192,57,43,0.48);
+      transform: translateY(-2px);
+    }
+
+    .btn-leave-vacation {
+      background: linear-gradient(135deg, #e65100 0%, #ef6c00 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(230,81,0,0.35);
+    }
+    .btn-leave-vacation:hover:not(:disabled) {
+      box-shadow: 0 8px 24px rgba(230,81,0,0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-leave-sick {
+      background: linear-gradient(135deg, #6a1b9a 0%, #8e24aa 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(106,27,154,0.35);
+    }
+    .btn-leave-sick:hover:not(:disabled) {
+      box-shadow: 0 8px 24px rgba(106,27,154,0.45);
+      transform: translateY(-2px);
+    }
+
+    /* ── Toast / Status ── */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      width: calc(100% - 32px);
+      max-width: 460px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--green-dark);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 0.9em; font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.22);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.35s ease;
+    }
+    .toast.show { display: flex; }
+    .toast.error { background: var(--red); }
+    .toast.warning { background: var(--orange); }
+    .toast-icon { font-size: 1.3em; }
+    .toast-msg { flex: 1; line-height: 1.4; }
+
+    /* ── Loading Overlay ── */
+    .loading-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 998;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-spinner {
+      width: 52px; height: 52px;
+      border: 5px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    .loading-text { font-size: 0.95em; font-weight: 700; color: var(--text-2); }
+
+    /* ── API Config ── */
+    .api-config-card {
+      width: 100%;
+      background: var(--amber-pale);
+      border: 1.5px solid #e8b510;
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .api-config-label {
+      font-size: 0.78em; font-weight: 700;
+      color: var(--amber); text-transform: uppercase;
+      letter-spacing: 0.05em; margin-bottom: 6px;
+    }
+    .api-config-row { display: flex; gap: 8px; }
+    .api-config-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1.5px solid #e8b510;
+      border-radius: 9px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.82em;
+      background: #fff;
+      outline: none;
+      color: var(--text-1);
+    }
+    .api-config-row input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(184,144,10,0.15); }
+    .api-save-btn {
+      padding: 9px 16px;
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.82em; font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .api-save-btn:hover { background: #9a7808; }
+
+    .api-status-ok {
+      display: none;
+      font-size: 0.75em; color: var(--green);
+      font-weight: 700; margin-top: 5px;
+    }
+
+    /* ── Section divider ── */
+    .section-divider {
+      width: 100%;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.7em; font-weight: 700;
+      color: var(--text-3); text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 8px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+    .footer-logo { width: 30px; opacity: 0.5; margin-bottom: 5px; }
+    .footer-text { font-size: 0.72em; color: var(--text-3); line-height: 1.7; }
+    .footer-text strong { color: var(--text-2); }
+
+    /* ── Animations ── */
+    @keyframes fadeIn    { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes logoFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+    @keyframes spin      { to { transform:rotate(360deg); } }
+    @keyframes slideUp   { from { opacity:0; transform:translate(-50%,16px); } to { opacity:1; transform:translate(-50%,0); } }
+
+    /* ── Responsive ── */
+    @media (max-width: 400px) {
+      .dt-time { font-size: 1.3em; }
+      .action-btn { padding: 14px 8px; }
+      .action-btn .btn-icon { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <img src="https://www.nfc.or.th/wp-content/uploads/2017/03/Logo_NFC.png" alt="logo" class="logo-img">
+    <div class="org-name">สำนักงานสภาเกษตรกรแห่งชาติ</div>
+    <h1>ระบบบันทึกเวลาทำงาน</h1>
+    <p class="subtitle">ระบบบันทึกเวลาการเข้า-ออกงาน</p>
+  </div>
+
+  <!-- ── DateTime ── -->
+  <div class="datetime-bar">
+    <div>
+      <div class="dt-date" id="dtDate">—</div>
+      <div class="dt-day"  id="dtDay">—</div>
+    </div>
+    <div class="dt-time" id="dtTime">00:00:00</div>
+  </div>
+
+  <!-- ── Employee Form ── -->
+  <div class="card">
+    <div class="card-label">📋 ข้อมูลพนักงาน</div>
+    <div class="field-group">
+
+      <div class="field">
+        <label>โปรดระบุสำนักที่สังกัด <span>*</span></label>
+        <select id="deptSelect">
+          <option value="">— กรุณาเลือกสำนัก —</option>
+          <option value="สำนักกิจการสภา">สำนักกิจการสภา</option>
+          <option value="สำนักบริหารกลาง">สำนักบริหารกลาง</option>
+          <option value="สำนักบริหารทรัพยากรบุคคล">สำนักบริหารทรัพยากรบุคคล</option>
+          <option value="สำนักการคลังและงบประมาณ">สำนักการคลังและงบประมาณ</option>
+          <option value="สำนักยุทธศาสตร์และวิชาการ">สำนักยุทธศาสตร์และวิชาการ</option>
+          <option value="สำนักกฎหมายและคุ้มครองสิทธิเกษตรกร">สำนักกฎหมายและคุ้มครองสิทธิเกษตรกร</option>
+          <option value="สำนักประเมินนโยบายเกษตรกรรม">สำนักประเมินนโยบายเกษตรกรรม</option>
+          <option value="กลุ่มตรวจสอบภายใน">กลุ่มตรวจสอบภายใน</option>
+          <option value="ศูนย์ขับเคลื่อนนโยบายและบริหารกิจการพิเศษ">ศูนย์ขับเคลื่อนนโยบายและบริหารกิจการพิเศษ</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>ชื่อ <span>*</span></label>
+          <input type="text" id="firstName" placeholder="ชื่อ">
+        </div>
+        <div class="field">
+          <label>นามสกุล <span>*</span></label>
+          <input type="text" id="lastName" placeholder="นามสกุล">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── GPS Status ── -->
+  <div class="gps-card">
+    <div class="gps-icon">📍</div>
+    <div class="gps-info">
+      <div class="gps-status-label">ตำแหน่ง GPS</div>
+      <div class="gps-coords waiting" id="gpsCoords">กำลังระบุตำแหน่ง…</div>
+      <div class="gps-accuracy" id="gpsAccuracy"></div>
+    </div>
+    <button class="gps-refresh-btn" id="gpsRefreshBtn" onclick="refreshGPS()">
+      <span>🔄</span> รีเฟรช
+    </button>
+  </div>
+
+  <!-- ── Action Buttons ── -->
+  <div class="section-divider">บันทึกเวลา</div>
+
+  <div class="actions-grid">
+    <button class="action-btn btn-checkin" id="btnCheckin" onclick="submitAttendance('checkin')">
+      <span class="btn-icon">🟢</span>
+      <span class="btn-label">เข้างาน</span>
+      <span class="btn-sub">Check-in</span>
+    </button>
+    <button class="action-btn btn-checkout" id="btnCheckout" onclick="submitAttendance('checkout')">
+      <span class="btn-icon">🔴</span>
+      <span class="btn-label">ออกงาน</span>
+      <span class="btn-sub">Check-out</span>
+    </button>
+  </div>
+
+  <div class="section-divider">การลา</div>
+
+  <div class="actions-grid leave-row">
+    <button class="action-btn btn-leave-vacation" id="btnLeaveVacation" onclick="submitAttendance('leave_vacation')">
+      <span class="btn-icon">🌴</span>
+      <span class="btn-label">ลาพักผ่อน</span>
+      <span class="btn-sub">Annual Leave</span>
+    </button>
+    <button class="action-btn btn-leave-sick" id="btnLeaveSick" onclick="submitAttendance('leave_sick')">
+      <span class="btn-icon">🏥</span>
+      <span class="btn-label">ลาป่วย</span>
+      <span class="btn-sub">Sick Leave</span>
+    </button>
+  </div>
+
+  <!-- ── Footer ── -->
+  <div class="footer">
+    <img src="https://www.nfc.or.th/wp-content/uploads/2017/03/Logo_NFC.png" alt="" class="footer-logo">
+    <div class="footer-text">
+      <strong>สำนักงานสภาเกษตรกรแห่งชาติ</strong><br>
+      ระบบบันทึกเวลาการเข้า-ออกงาน
+    </div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<!-- ── Loading Overlay ── -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">กำลังบันทึกข้อมูล…</div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast-wrap">
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">✅</span>
+    <span class="toast-msg" id="toastMsg"></span>
+  </div>
+</div>
+
+<script>
+  // ══════════════════════════════════════════
+  //  CONFIG & STATE
+  // ══════════════════════════════════════════
+  let gpsLat = null;
+  let gpsLng = null;
+  let gpsReady = false;
+  let toastTimer = null;
+
+  const DAYS_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+  // ══════════════════════════════════════════
+  //  DATE / TIME CLOCK
+  // ══════════════════════════════════════════
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const ss = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('dtTime').textContent = `${hh}:${mm}:${ss}`;
+
+    const d   = now.getDate();
+    const mon = MONTHS_TH[now.getMonth()];
+    const y   = now.getFullYear() + 543; // พ.ศ.
+    document.getElementById('dtDate').textContent = `${d} ${mon} ${y}`;
+    document.getElementById('dtDay').textContent  = `วัน${DAYS_TH[now.getDay()]}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ══════════════════════════════════════════
+  //  GAS ENDPOINT (แก้ไข URL หลังจาก Deploy แล้ว)
+  // ══════════════════════════════════════════
+  const GAS_URL = 'YOUR_GAS_WEBAPP_URL_HERE';
+
+  // ══════════════════════════════════════════
+  //  GPS
+  // ══════════════════════════════════════════
+  function refreshGPS() {
+    const btn   = document.getElementById('gpsRefreshBtn');
+    const coords = document.getElementById('gpsCoords');
+    const acc    = document.getElementById('gpsAccuracy');
+
+    btn.classList.add('spinning');
+    coords.className = 'gps-coords waiting';
+    coords.textContent = 'กำลังระบุตำแหน่ง…';
+    acc.textContent = '';
+    gpsReady = false;
+
+    if (!navigator.geolocation) {
+      coords.className = 'gps-coords error';
+      coords.textContent = 'เบราว์เซอร์ไม่รองรับ GPS';
+      btn.classList.remove('spinning');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        gpsLat = pos.coords.latitude.toFixed(6);
+        gpsLng = pos.coords.longitude.toFixed(6);
+        gpsReady = true;
+        coords.className = 'gps-coords ok';
+        coords.textContent = `${gpsLat}, ${gpsLng}`;
+        acc.textContent = `ความแม่นยำ ±${Math.round(pos.coords.accuracy)} เมตร`;
+        btn.classList.remove('spinning');
+      },
+      (err) => {
+        gpsReady = false;
+        coords.className = 'gps-coords error';
+        const msgs = {
+          1: 'ไม่ได้รับอนุญาตให้เข้าถึง GPS — กรุณาอนุญาตในเบราว์เซอร์',
+          2: 'ไม่พบสัญญาณ GPS — กรุณาลองใหม่',
+          3: 'หมดเวลา — กรุณาลองใหม่',
+        };
+        coords.textContent = msgs[err.code] || 'เกิดข้อผิดพลาด GPS';
+        acc.textContent = '';
+        btn.classList.remove('spinning');
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  }
+
+  // ══════════════════════════════════════════
+  //  VALIDATION
+  // ══════════════════════════════════════════
+  function validate() {
+    const dept  = document.getElementById('deptSelect').value.trim();
+    const fname = document.getElementById('firstName').value.trim();
+    const lname = document.getElementById('lastName').value.trim();
+
+    if (!GAS_URL || GAS_URL === 'YOUR_GAS_WEBAPP_URL_HERE') {
+      showToast('⚠️ กรุณาแก้ไข GAS_URL ในไฟล์ attendance.html ก่อน', 'warning');
+      return false;
+    }
+    if (!dept) {
+      showToast('⚠️ กรุณาเลือกสำนัก / หน่วยงาน', 'warning');
+      document.getElementById('deptSelect').focus();
+      return false;
+    }
+    if (!fname) {
+      showToast('⚠️ กรุณากรอกชื่อ', 'warning');
+      document.getElementById('firstName').focus();
+      return false;
+    }
+    if (!lname) {
+      showToast('⚠️ กรุณากรอกนามสกุล', 'warning');
+      document.getElementById('lastName').focus();
+      return false;
+    }
+    return true;
+  }
+
+  // ══════════════════════════════════════════
+  //  SUBMIT ATTENDANCE
+  // ══════════════════════════════════════════
+  async function submitAttendance(actionType) {
+    if (!validate()) return;
+
+    const dept  = document.getElementById('deptSelect').value.trim();
+    const fname = document.getElementById('firstName').value.trim();
+    const lname = document.getElementById('lastName').value.trim();
+    const url   = GAS_URL;
+
+    // Warn if GPS not ready (allow to continue)
+    if (!gpsReady) {
+      const cont = confirm('⚠️ ยังไม่ได้รับข้อมูล GPS\nต้องการบันทึกโดยไม่มีพิกัดหรือไม่?');
+      if (!cont) { refreshGPS(); return; }
+    }
+
+    const typeLabels = {
+      'checkin':         'เข้างาน',
+      'checkout':        'ออกงาน',
+      'leave_vacation':  'ลาพักผ่อน',
+      'leave_sick':      'ลาป่วย',
+    };
+
+    const payload = {
+      action:     'logAttendance',
+      firstName:  fname,
+      lastName:   lname,
+      dept:       dept,
+      type:       actionType,
+      typeLabel:  typeLabels[actionType],
+      lat:        gpsReady ? gpsLat : '',
+      lng:        gpsReady ? gpsLng : '',
+    };
+
+    showLoading(`กำลังบันทึก "${typeLabels[actionType]}"…`);
+    setButtons(true);
+
+    try {
+      const resp = await fetch(url, {
+        method:  'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body:    JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      hideLoading();
+      setButtons(false);
+
+      if (data.success) {
+        showToast(`✅ ${typeLabels[actionType]}สำเร็จ — ${fname} ${lname}`, 'ok', 5000);
+      } else {
+        showToast(`❌ เกิดข้อผิดพลาด: ${data.message || 'ไม่ทราบสาเหตุ'}`, 'error', 5000);
+      }
+    } catch (err) {
+      hideLoading();
+      setButtons(false);
+      showToast('❌ ไม่สามารถเชื่อมต่อได้ — ตรวจสอบ URL และอินเทอร์เน็ต', 'error', 6000);
+      console.error(err);
+    }
+  }
+
+  // ══════════════════════════════════════════
+  //  UI HELPERS
+  // ══════════════════════════════════════════
+  function setButtons(disabled) {
+    ['btnCheckin','btnCheckout','btnLeaveVacation','btnLeaveSick'].forEach(id => {
+      document.getElementById(id).disabled = disabled;
+    });
+  }
+
+  function showLoading(text) {
+    document.getElementById('loadingText').textContent = text || 'กำลังโหลด…';
+    document.getElementById('loadingOverlay').classList.add('show');
+  }
+  function hideLoading() {
+    document.getElementById('loadingOverlay').classList.remove('show');
+  }
+
+  function showToast(msg, type='ok', duration=4000) {
+    const toast = document.getElementById('toast');
+    const icon  = document.getElementById('toastIcon');
+    const msgEl = document.getElementById('toastMsg');
+
+    toast.className = 'toast show' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
+    icon.textContent  = type === 'error' ? '❌' : type === 'warning' ? '⚠️' : '✅';
+    msgEl.textContent = msg;
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); }, duration);
+  }
+
+  // ══════════════════════════════════════════
+  //  INIT
+  // ══════════════════════════════════════════
+  refreshGPS();
+</script>
+</body>
+</html>
